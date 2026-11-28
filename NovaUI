@@ -1,0 +1,144 @@
+-- LocalScript (e.g. StarterPlayerScripts.Demo)
+-- Assumes the library is a ModuleScript named "NovaUI" in ReplicatedStorage.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local NovaUI = require(ReplicatedStorage:WaitForChild("NovaUI"))
+
+local Window = NovaUI:CreateWindow({
+	Name = "Nova Hub",
+	LoadingTitle = "Nova Hub",
+	LoadingSubtitle = "Loading interface...",
+	Theme = "Default", -- Default | Ocean | Emerald | Rose
+	ToggleUIKeybind = "K",
+	ConfigurationSaving = { Enabled = true, FolderName = "NovaHub", FileName = "config" },
+	-- KeySystem = true,
+	-- KeySettings = { Title = "Nova Hub", Subtitle = "Key System", Note = "Ask the owner for a key", Key = { "demo-key" } },
+})
+
+local function humanoid()
+	local char = Players.LocalPlayer.Character
+	return char and char:FindFirstChildOfClass("Humanoid")
+end
+
+----------------------------------------------------------------------
+-- Main tab
+----------------------------------------------------------------------
+local Main = Window:CreateTab("Main")
+
+Main:CreateSection("Player")
+Main:CreateSlider({
+	Name = "WalkSpeed",
+	Range = { 16, 100 },
+	Increment = 1,
+	Suffix = " studs/s",
+	CurrentValue = 16,
+	Flag = "WalkSpeed",
+	Callback = function(value)
+		local hum = humanoid()
+		if hum then
+			hum.WalkSpeed = value
+		end
+	end,
+})
+Main:CreateSlider({
+	Name = "Jump Power",
+	Range = { 50, 200 },
+	Increment = 5,
+	CurrentValue = 50,
+	Flag = "JumpPower",
+	Callback = function(value)
+		local hum = humanoid()
+		if hum then
+			hum.UseJumpPower = true
+			hum.JumpPower = value
+		end
+	end,
+})
+Main:CreateToggle({
+	Name = "Bright Mode",
+	CurrentValue = false,
+	Flag = "BrightMode",
+	Callback = function(on)
+		Lighting.Brightness = on and 3 or 2
+	end,
+})
+
+Main:CreateSection("Actions")
+Main:CreateButton({
+	Name = "Reset Character",
+	Callback = function()
+		local hum = humanoid()
+		if hum then
+			hum.Health = 0
+		end
+	end,
+})
+Main:CreateKeybind({
+	Name = "Quick Notify",
+	CurrentKeybind = "F",
+	Flag = "NotifyKey",
+	Callback = function()
+		NovaUI:Notify({ Title = "Keybind", Content = "You pressed the keybind.", Type = "Success" })
+	end,
+})
+
+----------------------------------------------------------------------
+-- Visuals tab
+----------------------------------------------------------------------
+local Visuals = Window:CreateTab("Visuals")
+
+Visuals:CreateSection("Colors")
+Visuals:CreateColorPicker({
+	Name = "Ambient Color",
+	Color = Lighting.Ambient,
+	Flag = "Ambient",
+	Callback = function(color)
+		Lighting.Ambient = color
+	end,
+})
+Visuals:CreateDropdown({
+	Name = "Time of Day",
+	Options = { "Morning", "Noon", "Evening", "Night" },
+	CurrentOption = "Noon",
+	Flag = "TimeOfDay",
+	Callback = function(option)
+		local hours = { Morning = 7, Noon = 12, Evening = 18, Night = 0 }
+		Lighting.ClockTime = hours[option[1]] or 12
+	end,
+})
+Visuals:CreateDropdown({
+	Name = "Tags (multi)",
+	Options = { "Alpha", "Beta", "Gamma", "Delta" },
+	CurrentOption = { "Alpha" },
+	MultipleOptions = true,
+	Flag = "Tags",
+	Callback = function(options)
+		print("Selected:", table.concat(options, ", "))
+	end,
+})
+
+----------------------------------------------------------------------
+-- Misc tab
+----------------------------------------------------------------------
+local Misc = Window:CreateTab("Misc")
+
+Misc:CreateParagraph({
+	Title = "About",
+	Content = "Nova Hub is a demo of NovaUI. Press K to hide or show the window. Settings with a Flag are saved automatically when file functions are available.",
+})
+Misc:CreateInput({
+	Name = "Say something",
+	PlaceholderText = "Type + Enter",
+	RemoveTextAfterFocusLost = true,
+	Callback = function(text)
+		NovaUI:Notify({ Title = "You said", Content = text, Type = "Info" })
+	end,
+})
+Misc:CreateDivider()
+Misc:CreateLabel("Version " .. NovaUI.Version)
+
+NovaUI:Notify({ Title = "Nova Hub ready", Content = "Press K to toggle the interface.", Duration = 5 })
+
+Window:LoadConfiguration()
